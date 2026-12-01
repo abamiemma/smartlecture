@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+.env.local
+cpp/bin/
+cpp/obj/
+cpp/smartlecture_cpp
+cpp/smartlecture_cpp.exe
+*.csv

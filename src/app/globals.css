@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/*
+  SmartLecture visual language: a blackboard and the paper pinned next to it.
+  Dark "board" surfaces carry live status; warm paper carries everything else.
+  Status colours are reserved for lecture status and never used decoratively.
+*/
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-paper: #f3f1ea;
+  --color-card: #fbfaf6;
+  --color-ink: #13201a;
+  --color-muted: #56645c;
+  --color-line: #dcd8ca;
+
+  --color-board: #0f2a22;
+  --color-board-2: #173a2f;
+  --color-board-line: #2b5446;
+  --color-chalk: #eef0e6;
+  --color-chalk-dim: #a6bbb0;
+  --color-signal: #f4c542;
+
+  --color-ok: #1a7440;
+  --color-ok-soft: #dcf1e2;
+  --color-wait: #8f5400;
+  --color-wait-soft: #fcecc2;
+  --color-stop: #a8271f;
+  --color-stop-soft: #f9dfdc;
+  --color-move: #5540c7;
+  --color-move-soft: #e7e2fa;
+  --color-place: #0b648a;
+  --color-place-soft: #d8edf6;
+  --color-idle: #48574f;
+  --color-idle-soft: #e5e6dd;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .on-board :focus-visible {
+    outline-color: var(--color-signal);
+  }
+  .on-paper :focus-visible {
+    outline-color: var(--color-ink);
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors select-none disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-board text-chalk hover:bg-board-2;
+  }
+  .btn-signal {
+    @apply bg-signal text-board hover:brightness-95;
+  }
+  .btn-ghost {
+    @apply border border-line bg-card text-ink hover:bg-white;
+  }
+  .btn-danger {
+    @apply bg-stop text-white hover:brightness-110;
+  }
+  .btn-sm {
+    @apply min-h-9 rounded-lg px-3 text-[13px];
+  }
+  .input {
+    @apply min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base text-ink placeholder:text-muted/70;
+  }
+  textarea.input {
+    @apply py-2.5;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-semibold text-ink;
+  }
+  .hint {
+    @apply mt-1.5 text-[13px] leading-snug text-muted;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-card;
+  }
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium tracking-[0.14em] text-muted uppercase;
+  }
+}
