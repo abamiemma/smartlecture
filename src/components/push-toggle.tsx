@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const DISMISS_KEY = "sl-push-dismissed";
@@ -23,6 +24,7 @@ async function send(method: "POST" | "DELETE", body: unknown) {
 }
 
 export default function PushToggle() {
+  const pathname = usePathname();
   const [publicKey, setPublicKey] = useState<string | null>(null);
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -30,6 +32,8 @@ export default function PushToggle() {
 
   useEffect(() => {
     let cancelled = false;
+    const onChanged = () => setShow(false);
+    window.addEventListener("sl:push-changed", onChanged);
     (async () => {
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
       if (Notification.permission === "denied") return;
@@ -48,10 +52,11 @@ export default function PushToggle() {
     })();
     return () => {
       cancelled = true;
+      window.removeEventListener("sl:push-changed", onChanged);
     };
   }, []);
 
-  if (!show || !publicKey) return null;
+  if (!show || !publicKey || pathname === "/account") return null;
 
   async function enable() {
     if (!publicKey) return;

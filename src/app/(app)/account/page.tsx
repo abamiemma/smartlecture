@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import { ActionForm, SubmitButton } from "@/components/client";
+import PushSettingsCard from "@/components/push-settings";
 import { Field, PageHeader, SectionTitle } from "@/components/ui";
 import { db } from "@/db";
 import { classGroups } from "@/db/schema";
@@ -25,7 +26,7 @@ export default async function AccountPage() {
 
   return (
     <>
-      <PageHeader title="Your account" sub="Your details and password." />
+      <PageHeader title="Your account" sub="Your details, notifications and password." />
 
       <dl className="card grid gap-x-8 gap-y-4 p-5 sm:grid-cols-2">
         {details.map((d) => (
@@ -38,6 +39,11 @@ export default async function AccountPage() {
       <p className="mt-2 text-[13px] text-muted">
         Something wrong here? Ask the timetable office to correct your details.
       </p>
+
+      <section className="mt-10">
+        <SectionTitle>Notifications</SectionTitle>
+        <PushSettingsCard />
+      </section>
 
       <section className="mt-10">
         <SectionTitle>Change password</SectionTitle>

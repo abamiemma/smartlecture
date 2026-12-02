@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { pushSubscriptions } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
@@ -6,13 +6,26 @@ import { pushPublicKey, sendPush } from "@/lib/push";
 
 export const dynamic = "force-dynamic";
 
-type SubscriptionBody = { test?: boolean; endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+type SubscriptionBody = {
+  test?: boolean;
+  endpoint?: string;
+  keys?: { p256dh?: string; auth?: string };
+};
 
 const noStore = { headers: { "Cache-Control": "no-store" } };
 
+async function countDevices(userId: number) {
+  const [{ n }] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(pushSubscriptions)
+    .where(eq(pushSubscriptions.userId, userId));
+  return n;
+}
+
 export async function GET() {
   const user = await getCurrentUser();
-  return Response.json({ signedIn: !!user, publicKey: pushPublicKey() }, noStore);
+  const deviceCount = user ? await countDevices(user.id) : 0;
+  return Response.json({ signedIn: !!user, publicKey: pushPublicKey(), deviceCount }, noStore);
 }
 
 async function guard(request: Request) {
@@ -41,7 +54,7 @@ export async function POST(request: Request) {
       body: "You'll get lecture reminders and changes here, even when the app is closed.",
       url: "/notifications",
     });
-    return Response.json({ ok: true, sent }, noStore);
+    return Response.json({ ok: true, sent, deviceCount: await countDevices(user.id) }, noStore);
   }
 
   const endpoint = body.endpoint;
@@ -55,7 +68,7 @@ export async function POST(request: Request) {
     .insert(pushSubscriptions)
     .values({ userId: user.id, endpoint, p256dh, auth })
     .onConflictDoUpdate({ target: pushSubscriptions.endpoint, set: { userId: user.id, p256dh, auth } });
-  return Response.json({ ok: true }, noStore);
+  return Response.json({ ok: true, deviceCount: await countDevices(user.id) }, noStore);
 }
 
 export async function DELETE(request: Request) {
@@ -66,5 +79,5 @@ export async function DELETE(request: Request) {
       .delete(pushSubscriptions)
       .where(and(eq(pushSubscriptions.endpoint, g.body.endpoint), eq(pushSubscriptions.userId, g.user.id)));
   }
-  return Response.json({ ok: true }, noStore);
+  return Response.json({ ok: true, deviceCount: await countDevices(g.user.id) }, noStore);
 }
