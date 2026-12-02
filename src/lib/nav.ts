@@ -10,18 +10,22 @@ const timetable: NavItem = {
   also: ["/lectures", "/admin/lectures"],
 };
 
+const account: NavItem = { href: "/account", label: "Account", icon: "user" };
+
 export const NAV: Record<Role, NavItem[]> = {
   student: [
     { href: "/dashboard", label: "Today", icon: "home" },
     timetable,
     { href: "/notifications", label: "Alerts", icon: "bell" },
     { href: "/history", label: "Changes", icon: "history" },
+    account,
   ],
   lecturer: [
     { href: "/dashboard", label: "My lectures", icon: "home" },
     timetable,
     { href: "/notifications", label: "Alerts", icon: "bell" },
     { href: "/history", label: "History", icon: "history" },
+    account,
   ],
   admin: [
     { href: "/dashboard", label: "Overview", icon: "home" },
@@ -32,5 +36,6 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/admin/reports", label: "Reports", icon: "chart" },
     { href: "/history", label: "Change log", icon: "history" },
     { href: "/admin/settings", label: "Settings", icon: "sliders" },
+    account,
   ],
 };

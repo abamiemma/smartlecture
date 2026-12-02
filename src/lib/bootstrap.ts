@@ -17,7 +17,7 @@ async function ensureSchema() {
   console.log("[bootstrap] database schema created");
 }
 
-async function ensurePushTable() {
+async function ensureLaterTables() {
   await db.execute(sql`
     create table if not exists push_subscriptions (
       id serial primary key,
@@ -28,12 +28,23 @@ async function ensurePushTable() {
       created_at timestamp with time zone not null default now()
     )
   `);
+  await db.execute(sql`
+    create table if not exists password_resets (
+      id serial primary key,
+      user_id integer not null constraint password_resets_user_id_users_id_fk references users(id) on delete cascade,
+      status text not null default 'pending',
+      code_hash text,
+      attempts integer not null default 0,
+      expires_at timestamp with time zone,
+      created_at timestamp with time zone not null default now()
+    )
+  `);
 }
 
 export async function bootstrap() {
   try {
     await ensureSchema();
-    await ensurePushTable();
+    await ensureLaterTables();
   } catch (err) {
     console.error("[bootstrap] start-up tasks failed", err);
   }

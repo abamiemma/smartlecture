@@ -139,6 +139,11 @@ export default async function HomePage() {
                 Students, lecturers and timetable administrators sign in with their institutional account.
               </p>
               <LoginForm />
+              <p className="mt-4 text-sm">
+                <Link href="/forgot" className="font-semibold text-ink underline underline-offset-4">
+                  Forgot your password?
+                </Link>
+              </p>
               <p className="mt-6 text-sm text-muted">
                 New student?{" "}
                 <Link href="/register" className="font-semibold text-ink underline underline-offset-4">

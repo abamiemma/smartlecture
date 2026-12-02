@@ -34,7 +34,11 @@ export type ActionName =
   | "saveVenue"
   | "sendAnnouncement"
   | "saveSettings"
-  | "runSchedulerNow";
+  | "runSchedulerNow"
+  | "changePassword"
+  | "requestPasswordReset"
+  | "resolvePasswordReset"
+  | "resetPassword";
 
 export const ROLE_LABEL: Record<Role, string> = {
   student: "Student",

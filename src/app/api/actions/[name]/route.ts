@@ -16,6 +16,7 @@ import {
   updateLecture,
 } from "@/app/actions/admin";
 import { login, logout, register, setupInstitution } from "@/app/actions/auth";
+import { changePassword, requestPasswordReset, resetPassword, resolvePasswordReset } from "@/app/actions/account";
 import { confirmAvailability, markAllRead, reportUnavailable } from "@/app/actions/lecture";
 import type { ActionName, FormState } from "@/lib/types";
 
@@ -27,6 +28,10 @@ const HANDLERS: Record<ActionName, Handler> = {
   setupInstitution,
   login,
   logout: () => logout(),
+  changePassword,
+  requestPasswordReset,
+  resolvePasswordReset,
+  resetPassword,
   register,
   confirmAvailability,
   reportUnavailable,

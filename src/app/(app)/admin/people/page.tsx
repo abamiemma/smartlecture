@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { classGroups, users } from "@/db/schema";
 import { requireRole } from "@/lib/auth";
 import { ROLE_LABEL, type Role } from "@/lib/types";
+import ResetRequests from "@/components/reset-requests";
 
 export const metadata: Metadata = { title: "People" };
 
@@ -104,6 +105,8 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
   return (
     <>
       <PageHeader title="People" sub="Create, update and deactivate student, lecturer and office accounts." />
+
+      <ResetRequests />
 
       {one("saved") && !editing && (
         <p role="status" className="mb-6 flex items-center gap-2 rounded-xl bg-ok-soft px-4 py-3 text-sm font-medium text-ok">
