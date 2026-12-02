@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { sql } from "drizzle-orm";
 import { ActionForm, LoginForm, SubmitButton } from "@/components/client";
 import { Logo } from "@/components/icons";
+import DeveloperCredit from "@/components/credit";
 import { Field, StatusChip } from "@/components/ui";
 import { db } from "@/db";
 import { users } from "@/db/schema";
@@ -186,5 +187,6 @@ export default async function HomePage() {
         </div>
       </div>
     </main>
+      <DeveloperCredit variant="board" />
   );
 }

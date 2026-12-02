@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { BellLink, LivePulse, LogoutButton, NavLinks } from "@/components/client";
 import { Logo } from "@/components/icons";
+import DeveloperCredit from "@/components/credit";
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
@@ -54,6 +55,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             {user.identifier ? ` · ${user.identifier}` : ""}
           </p>
           <LogoutButton variant="side" />
+          <DeveloperCredit variant="side" />
         </div>
       </aside>
 
