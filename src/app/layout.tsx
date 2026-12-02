@@ -4,10 +4,11 @@ import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/instrument-sans";
 import "@fontsource-variable/jetbrains-mono";
 import PwaInstall from "@/components/pwa-install";
+import PushToggle from "@/components/push-toggle";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "SmartLecture", template: "%s · SmartLecture" },
+  title: { default: "SmartLecture", template: "%s | SmartLecture" },
   description:
     "Lecture reminders, lecturer confirmation and live status for students, lecturers and the timetable office.",
   manifest: "/manifest.webmanifest",
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-dvh antialiased">
         {children}
         <PwaInstall />
+        <PushToggle />
       </body>
     </html>
   );

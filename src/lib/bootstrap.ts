@@ -5,7 +5,6 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { db } from "@/db";
 import { startScheduler } from "./scheduler";
 
-/** On a brand-new database, create the tables from the checked-in migrations. */
 async function ensureSchema() {
   const res = await db.execute(sql`select to_regclass('public.users') as present`);
   if (res.rows[0]?.present) return;
@@ -18,10 +17,23 @@ async function ensureSchema() {
   console.log("[bootstrap] database schema created");
 }
 
-/** Runs once when the server process starts (see src/instrumentation.ts). */
+async function ensurePushTable() {
+  await db.execute(sql`
+    create table if not exists push_subscriptions (
+      id serial primary key,
+      user_id integer not null constraint push_subscriptions_user_id_users_id_fk references users(id) on delete cascade,
+      endpoint text not null constraint push_subscriptions_endpoint_unique unique,
+      p256dh text not null,
+      auth text not null,
+      created_at timestamp with time zone not null default now()
+    )
+  `);
+}
+
 export async function bootstrap() {
   try {
     await ensureSchema();
+    await ensurePushTable();
   } catch (err) {
     console.error("[bootstrap] start-up tasks failed", err);
   }

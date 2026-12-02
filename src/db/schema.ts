@@ -153,3 +153,15 @@ export const settings = pgTable("settings", {
   escalateAfterMinutes: integer("escalate_after_minutes").notNull().default(20),
   studentEmailDomain: text("student_email_domain"),
 });
+
+/** One row per phone/browser that agreed to receive push notifications. */
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  endpoint: text("endpoint").notNull().unique(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});

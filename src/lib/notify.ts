@@ -2,6 +2,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import type { PgDatabase } from "drizzle-orm/pg-core";
 import { lectureEvents, notifications, users } from "@/db/schema";
+import { sendPush } from "./push";
 
 /** Either the shared client or an open transaction, so workflows can run atomically. */
 export type Exec = PgDatabase<NodePgQueryResultHKT, Record<string, never>>;
@@ -22,6 +23,11 @@ export async function notify(ex: Exec, userIds: number[], n: Notice) {
       createdAt: n.at ?? new Date(),
     })),
   );
+  void sendPush(ids, {
+    title: n.title,
+    body: n.body,
+    url: n.lectureId ? `/lectures/${n.lectureId}` : "/notifications",
+  }).catch((err) => console.error("[push] failed", err));
   return ids.length;
 }
 
