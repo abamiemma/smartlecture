@@ -178,3 +178,42 @@ export const passwordResets = pgTable("password_resets", {
   expiresAt: ts("expires_at"),
   createdAt: ts("created_at").notNull().defaultNow(),
 });
+
+/** Student-run discussion groups. Anyone signed in can start one; anyone can join. */
+export const studyGroups = pgTable("study_groups", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  classGroupId: integer("class_group_id").references(() => classGroups.id, { onDelete: "set null" }),
+  createdBy: integer("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+export const studyGroupMembers = pgTable(
+  "study_group_members",
+  {
+    id: serial("id").primaryKey(),
+    groupId: integer("group_id")
+      .notNull()
+      .references(() => studyGroups.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("study_group_members_pair_idx").on(t.groupId, t.userId)],
+);
+
+export const studyMessages = pgTable(
+  "study_messages",
+  {
+    id: serial("id").primaryKey(),
+    groupId: integer("group_id")
+      .notNull()
+      .references(() => studyGroups.id, { onDelete: "cascade" }),
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    body: text("body").notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("study_messages_group_idx").on(t.groupId, t.createdAt)],
+);

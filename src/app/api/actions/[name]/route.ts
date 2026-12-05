@@ -1,4 +1,4 @@
-import {
+﻿import {
   cancelByOffice,
   confirmOnBehalf,
   createLectures,
@@ -18,6 +18,7 @@ import {
 import { login, logout, register, setupInstitution } from "@/app/actions/auth";
 import { changePassword, requestPasswordReset, resetPassword, resolvePasswordReset } from "@/app/actions/account";
 import { confirmAvailability, markAllRead, reportUnavailable } from "@/app/actions/lecture";
+import { createStudyGroup, deleteStudyGroup, joinStudyGroup, leaveStudyGroup, postStudyMessage } from "@/app/actions/study";
 import type { ActionName, FormState } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -28,10 +29,6 @@ const HANDLERS: Record<ActionName, Handler> = {
   setupInstitution,
   login,
   logout: () => logout(),
-  changePassword,
-  requestPasswordReset,
-  resolvePasswordReset,
-  resetPassword,
   register,
   confirmAvailability,
   reportUnavailable,
@@ -51,6 +48,15 @@ const HANDLERS: Record<ActionName, Handler> = {
   sendAnnouncement,
   saveSettings,
   runSchedulerNow,
+  changePassword,
+  requestPasswordReset,
+  resolvePasswordReset,
+  resetPassword,
+  createStudyGroup,
+  joinStudyGroup,
+  leaveStudyGroup,
+  postStudyMessage,
+  deleteStudyGroup,
 };
 
 /** Extracts the destination from a Next.js redirect() thrown by requireUser/requireRole. */
@@ -63,8 +69,6 @@ function redirectTarget(err: unknown): string | null {
 }
 
 export async function POST(request: Request, context: { params: Promise<{ name: string }> }) {
-  // Custom header blocks cross-site HTML form posts and un-preflighted CORS requests
-  // while remaining immune to reverse-proxy Host / X-Forwarded-Host mismatches.
   if (request.headers.get("x-requested-with") !== "SmartLecture") {
     return Response.json({ error: "Invalid request." }, { status: 403 });
   }

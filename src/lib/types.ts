@@ -1,4 +1,4 @@
-export type Role = "student" | "lecturer" | "admin";
+﻿export type Role = "student" | "lecturer" | "admin";
 
 export type SessionUser = {
   id: number;
@@ -38,7 +38,12 @@ export type ActionName =
   | "changePassword"
   | "requestPasswordReset"
   | "resolvePasswordReset"
-  | "resetPassword";
+  | "resetPassword"
+  | "createStudyGroup"
+  | "joinStudyGroup"
+  | "leaveStudyGroup"
+  | "postStudyMessage"
+  | "deleteStudyGroup";
 
 export const ROLE_LABEL: Record<Role, string> = {
   student: "Student",
