@@ -55,7 +55,11 @@ async function readSlot(data: FormData, tz: string): Promise<Slot | string> {
     .from(users)
     .where(and(eq(users.id, lecturerId), eq(users.role, "lecturer"), eq(users.active, true)));
   if (!lecturer) return "Choose an active lecturer.";
-  return { courseId, lecturerId, classGroupId, venueId, startsAt, endsAt };
+  const onlineRaw = str(data, "onlineUrl");
+  if (onlineRaw && !/^https?:\/\/\S{1,500}$/.test(onlineRaw)) {
+    return "The online meeting link must start with http:// or https://.";
+  }
+  return { courseId, lecturerId, classGroupId, venueId, startsAt, endsAt, onlineUrl: onlineRaw || null };
 }
 
 async function insertLecture(tx: Exec, slot: Slot, actor: Actor, tz: string, now: Date, prefix = "") {

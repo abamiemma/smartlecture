@@ -21,6 +21,7 @@ export function lectureSelect(ex: Exec = db) {
       endsAt: lectures.endsAt,
       status: lectures.status,
       statusReason: lectures.statusReason,
+      onlineUrl: lectures.onlineUrl,
       lecturerConfirmedAt: lectures.lecturerConfirmedAt,
       reminderSentAt: lectures.reminderSentAt,
       followUpSentAt: lectures.followUpSentAt,
@@ -71,6 +72,7 @@ export type Slot = {
   venueId: number;
   startsAt: Date;
   endsAt: Date;
+  onlineUrl?: string | null;
 };
 
 /** Active lectures that overlap the slot and share its venue, lecturer or class group. */
@@ -99,7 +101,7 @@ export function conflictMessage(conflicts: LectureView[], slot: Slot, tz: string
         c.lecturerId === slot.lecturerId && `${c.lecturerName} is already teaching`,
         c.classGroupId === slot.classGroupId && `${c.groupName} already has a lecture`,
       ].filter(Boolean);
-      return `${why.join(" and ")} (${c.courseCode}, ${fmtDayShort(c.startsAt, tz)} ${fmtTime(c.startsAt, tz)}–${fmtTime(c.endsAt, tz)})`;
+      return `${why.join(" and ")} (${c.courseCode}, ${fmtDayShort(c.startsAt, tz)} ${fmtTime(c.startsAt, tz)}Ã¢â‚¬â€œ${fmtTime(c.endsAt, tz)})`;
     })
     .join("; ");
 }

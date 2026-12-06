@@ -77,12 +77,13 @@ export const lectures = pgTable(
     endsAt: ts("ends_at").notNull(),
     status: lectureStatusEnum("status").notNull().default("scheduled"),
     statusReason: text("status_reason"),
+  onlineUrl: text("online_url"),
     lecturerConfirmedAt: ts("lecturer_confirmed_at"),
     // Scheduler bookkeeping. Each column is claimed once, so a reminder is never sent twice.
     reminderSentAt: ts("reminder_sent_at"),
     followUpSentAt: ts("follow_up_sent_at"),
     escalatedAt: ts("escalated_at"),
-    // Change tracking shown to students ("moved from…", "was in…").
+    // Change tracking shown to students ("moved fromâ€¦", "was inâ€¦").
     originalStartsAt: ts("original_starts_at"),
     previousVenueId: integer("previous_venue_id").references(() => venues.id),
     // A lecturer who cannot attend may suggest another time for the office to approve.

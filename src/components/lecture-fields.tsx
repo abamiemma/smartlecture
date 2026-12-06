@@ -29,6 +29,7 @@ type Defaults = {
   date?: string;
   start?: string;
   end?: string;
+  onlineUrl?: string | null;
 };
 
 /** Course, lecturer, class group, venue, date and time: shared by the add and edit forms. */
@@ -93,6 +94,20 @@ export function LectureFields({ options, defaults = {}, tz }: { options: Lecture
       </Field>
       <Field label="Ends">
         <input type="time" name="end" required defaultValue={defaults.end} className="input" />
+      </Field>
+      <Field
+        label="Online meeting link (optional)"
+        className="sm:col-span-2"
+        hint="For online or hybrid lectures: paste a Google Meet, Zoom, Teams or Jitsi link. Students get a Join button. Leave blank for in-person only."
+      >
+        <input
+          type="url"
+          name="onlineUrl"
+          defaultValue={defaults.onlineUrl ?? ""}
+          maxLength={500}
+          placeholder="https://…"
+          className="input"
+        />
       </Field>
     </>
   );

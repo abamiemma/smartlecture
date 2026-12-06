@@ -1,4 +1,4 @@
-﻿export type Role = "student" | "lecturer" | "admin";
+export type Role = "student" | "lecturer" | "admin";
 
 export type SessionUser = {
   id: number;
@@ -7,6 +7,7 @@ export type SessionUser = {
   role: Role;
   classGroupId: number | null;
   identifier: string | null;
+  isOwner?: boolean;
 };
 
 /** Returned by every form action. */

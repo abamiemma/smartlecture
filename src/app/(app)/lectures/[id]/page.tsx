@@ -127,6 +127,19 @@ export default async function LecturePage({ params }: { params: Promise<{ id: st
         </p>
       )}
 
+      {l.onlineUrl && !cancelled && (
+        <section className="card mt-6 flex flex-wrap items-center justify-between gap-3 p-5">
+          <div>
+            <p className="font-semibold">Joining online</p>
+            <p className="mt-1 max-w-md text-sm text-muted">
+              This lecture has an online meeting room. The link opens in a new tab — join at the scheduled time.
+            </p>
+          </div>
+          <a href={l.onlineUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+            Join online lecture
+          </a>
+        </section>
+      )}
       {isAdmin && options && (
         <section className="mt-6 grid gap-3">
           {l.proposalStatus === "pending" && l.proposedStartsAt && (
@@ -181,6 +194,7 @@ export default async function LecturePage({ params }: { params: Promise<{ id: st
                   date: dateKey(l.startsAt, tz),
                   start: fmtTime(l.startsAt, tz),
                   end: fmtTime(l.endsAt, tz),
+                  onlineUrl: l.onlineUrl ?? "",
                 }}
               />
               <p className="text-[13px] leading-snug text-muted sm:col-span-2">

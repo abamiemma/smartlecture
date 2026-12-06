@@ -14,7 +14,7 @@ import type { Role } from "./types";
 export type Actor = { id: number; name: string; role: Role };
 
 export const whenText = (l: { startsAt: Date; endsAt: Date }, tz: string) =>
-  `${fmtDayShort(l.startsAt, tz)}, ${fmtTime(l.startsAt, tz)}–${fmtTime(l.endsAt, tz)}`;
+  `${fmtDayShort(l.startsAt, tz)}, ${fmtTime(l.startsAt, tz)}ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“${fmtTime(l.endsAt, tz)}`;
 
 const sentence = (s: string) => `${s.trim().replace(/[.\s]+$/, "")}.`;
 
@@ -133,7 +133,8 @@ export async function applyChange(
   const lecturerChanged = next.lecturerId !== l.lecturerId;
   const courseChanged = next.courseId !== l.courseId;
   const groupChanged = next.classGroupId !== l.classGroupId;
-  if (!startChanged && !endChanged && !venueChanged && !lecturerChanged && !courseChanged && !groupChanged) {
+  const onlineChanged = (next.onlineUrl ?? null) !== (l.onlineUrl ?? null);
+  if (!startChanged && !endChanged && !venueChanged && !lecturerChanged && !courseChanged && !groupChanged && !onlineChanged) {
     return "unchanged";
   }
 
@@ -145,6 +146,7 @@ export async function applyChange(
     venueId: next.venueId,
     startsAt: next.startsAt,
     endsAt: next.endsAt,
+    onlineUrl: next.onlineUrl,
     updatedAt: at,
   };
   if (startChanged) {
@@ -182,7 +184,7 @@ export async function applyChange(
 
   const parts: string[] = [];
   if (startChanged) parts.push(`moved from ${whenText(l, tz)} to ${whenText(n, tz)}`);
-  else if (endChanged) parts.push(`time is now ${fmtTime(n.startsAt, tz)}–${fmtTime(n.endsAt, tz)}`);
+  else if (endChanged) parts.push(`time is now ${fmtTime(n.startsAt, tz)}ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“${fmtTime(n.endsAt, tz)}`);
   if (venueChanged) parts.push(`venue changed from ${l.venueName} to ${n.venueName}`);
   if (lecturerChanged) parts.push(`lecturer changed from ${l.lecturerName} to ${n.lecturerName}`);
   if (courseChanged) parts.push(`course changed from ${l.courseCode} to ${n.courseCode}`);
