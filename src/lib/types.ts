@@ -44,7 +44,10 @@ export type ActionName =
   | "joinStudyGroup"
   | "leaveStudyGroup"
   | "postStudyMessage"
-  | "deleteStudyGroup";
+  | "deleteStudyGroup"
+  | "deleteCourse"
+  | "deleteVenue"
+  | "deleteGroup";
 
 export const ROLE_LABEL: Record<Role, string> = {
   student: "Student",

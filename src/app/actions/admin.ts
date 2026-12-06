@@ -574,3 +574,40 @@ export async function runSchedulerNow(_: FormState, _data: FormData): Promise<Fo
     ok: `Processed via ${engine} engine: ${result.reminders} reminder${result.reminders === 1 ? "" : "s"}, ${result.followUps} follow-up${result.followUps === 1 ? "" : "s"}, ${result.escalations} escalation${result.escalations === 1 ? "" : "s"}.`,
   };
 }
+/* ───────────────────── Catalogue: deletion ───────────────────── */
+
+/** Courses, venues and class groups can only be removed when no lecture (or student) still uses them. */
+export async function deleteCourse(_: FormState, data: FormData): Promise<FormState> {
+  await requireRole("admin");
+  const rowId = id(data, "id");
+  if (!rowId) return { error: "That course no longer exists." };
+  const [used] = await db.select({ id: lectures.id }).from(lectures).where(eq(lectures.courseId, rowId)).limit(1);
+  if (used) return { error: "This course still has lectures on the timetable. Cancel or remove those lectures first." };
+  await db.delete(courses).where(eq(courses.id, rowId));
+  refresh();
+  return { ok: "Course deleted." };
+}
+
+export async function deleteVenue(_: FormState, data: FormData): Promise<FormState> {
+  await requireRole("admin");
+  const rowId = id(data, "id");
+  if (!rowId) return { error: "That venue no longer exists." };
+  const [used] = await db.select({ id: lectures.id }).from(lectures).where(eq(lectures.venueId, rowId)).limit(1);
+  if (used) return { error: "This venue still has lectures on the timetable. Move those lectures to another room first." };
+  await db.delete(venues).where(eq(venues.id, rowId));
+  refresh();
+  return { ok: "Venue deleted." };
+}
+
+export async function deleteGroup(_: FormState, data: FormData): Promise<FormState> {
+  await requireRole("admin");
+  const rowId = id(data, "id");
+  if (!rowId) return { error: "That class group no longer exists." };
+  const [lecture] = await db.select({ id: lectures.id }).from(lectures).where(eq(lectures.classGroupId, rowId)).limit(1);
+  if (lecture) return { error: "This class group still has lectures on the timetable. Remove those lectures first." };
+  const [student] = await db.select({ id: users.id }).from(users).where(eq(users.classGroupId, rowId)).limit(1);
+  if (student) return { error: "Students are still assigned to this class group. Move them to another group first." };
+  await db.delete(classGroups).where(eq(classGroups.id, rowId));
+  refresh();
+  return { ok: "Class group deleted." };
+}

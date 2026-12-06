@@ -1,4 +1,4 @@
-﻿import {
+import {
   cancelByOffice,
   confirmOnBehalf,
   createLectures,
@@ -14,6 +14,9 @@
   sendAnnouncement,
   setUserActive,
   updateLecture,
+  deleteCourse,
+  deleteVenue,
+  deleteGroup,
 } from "@/app/actions/admin";
 import { login, logout, register, setupInstitution } from "@/app/actions/auth";
 import { changePassword, requestPasswordReset, resetPassword, resolvePasswordReset } from "@/app/actions/account";
@@ -57,6 +60,9 @@ const HANDLERS: Record<ActionName, Handler> = {
   leaveStudyGroup,
   postStudyMessage,
   deleteStudyGroup,
+  deleteCourse,
+  deleteVenue,
+  deleteGroup,
 };
 
 /** Extracts the destination from a Next.js redirect() thrown by requireUser/requireRole. */

@@ -11,8 +11,7 @@ import type { ActionName } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Catalogue" };
 
-/** A row that opens into its own edit form. */
-function Row({ action, summary, children }: { action: ActionName; summary: ReactNode; children: ReactNode }) {
+function Row({ action, remove, summary, children }: { action: ActionName; remove: ActionName; summary: ReactNode; children: ReactNode }) {
   return (
     <li>
       <details>
@@ -20,10 +19,22 @@ function Row({ action, summary, children }: { action: ActionName; summary: React
           <span className="min-w-0 leading-snug">{summary}</span>
           <span className="shrink-0 text-[13px] font-medium text-muted">Edit</span>
         </summary>
-        <ActionForm action={action} className="grid gap-3 border-t border-line bg-white/60 p-4">
-          {children}
-          <SubmitButton className="btn btn-primary btn-sm justify-self-start">Save</SubmitButton>
-        </ActionForm>
+        <div className="grid gap-3 border-t border-line bg-white/60 p-4">
+          <ActionForm action={action} className="grid gap-3">
+            {children}
+            <SubmitButton className="btn btn-primary btn-sm justify-self-start">Save</SubmitButton>
+          </ActionForm>
+          <details className="border-t border-line pt-3">
+            <summary className="cursor-pointer text-[13px] font-medium text-stop">Delete…</summary>
+            <ActionForm action={remove} className="mt-3 grid gap-2">
+              {children}
+              <p className="text-[13px] leading-snug text-muted">
+                This can’t be undone. Anything already on the timetable that uses it must be moved or removed first.
+              </p>
+              <SubmitButton className="btn btn-danger btn-sm justify-self-start">Yes, delete</SubmitButton>
+            </ActionForm>
+          </details>
+        </div>
       </details>
     </li>
   );
@@ -76,17 +87,15 @@ export default async function CataloguePage() {
               <Row
                 key={c.id}
                 action="saveCourse"
-                summary={
-                  <>
-                    <span className="font-display font-semibold">{c.code}</span> <span className="text-muted">{c.title}</span>
-                  </>
-                }
+                remove="deleteCourse"
+                summary={<><span className="font-display font-semibold">{c.code}</span> <span className="text-muted">{c.title}</span></>}
               >
                 <input type="hidden" name="id" value={c.id} />
                 <input name="code" required maxLength={20} defaultValue={c.code} aria-label="Course code" className={input} />
                 <input name="title" required maxLength={120} defaultValue={c.title} aria-label="Course title" className={input} />
               </Row>
             ))}
+            {courseRows.length === 0 && <li className="px-4 py-4 text-sm text-muted">No courses yet.</li>}
           </ul>
           <AddForm action="saveCourse" label="New course">
             <input name="code" required maxLength={20} placeholder="Code, e.g. CSC 301" aria-label="Course code" className={input} />
@@ -101,14 +110,8 @@ export default async function CataloguePage() {
               <Row
                 key={v.id}
                 action="saveVenue"
-                summary={
-                  <>
-                    <span className="font-semibold">{v.name}</span>{" "}
-                    <span className="text-muted">
-                      {[v.location, v.capacity ? `seats ${v.capacity}` : ""].filter(Boolean).join(" · ")}
-                    </span>
-                  </>
-                }
+                remove="deleteVenue"
+                summary={<><span className="font-semibold">{v.name}</span>{" "}<span className="text-muted">{[v.location, v.capacity ? `seats ${v.capacity}` : ""].filter(Boolean).join(" · ")}</span></>}
               >
                 <input type="hidden" name="id" value={v.id} />
                 <input name="name" required maxLength={80} defaultValue={v.name} aria-label="Venue name" className={input} />
@@ -116,6 +119,7 @@ export default async function CataloguePage() {
                 <input name="capacity" type="number" min={1} defaultValue={v.capacity ?? ""} placeholder="Seats" aria-label="Capacity" className={input} />
               </Row>
             ))}
+            {venueRows.length === 0 && <li className="px-4 py-4 text-sm text-muted">No venues yet.</li>}
           </ul>
           <AddForm action="saveVenue" label="New venue">
             <input name="name" required maxLength={80} placeholder="Name, e.g. Lecture Hall C" aria-label="Venue name" className={input} />
@@ -131,14 +135,8 @@ export default async function CataloguePage() {
               <Row
                 key={g.id}
                 action="saveGroup"
-                summary={
-                  <>
-                    <span className="font-semibold">{g.name}</span>{" "}
-                    <span className="text-muted">
-                      · {g.students} student{g.students === 1 ? "" : "s"}
-                    </span>
-                  </>
-                }
+                remove="deleteGroup"
+                summary={<><span className="font-semibold">{g.name}</span>{" "}<span className="text-muted">· {g.students} student{g.students === 1 ? "" : "s"}</span></>}
               >
                 <input type="hidden" name="id" value={g.id} />
                 <input name="name" required maxLength={120} defaultValue={g.name} aria-label="Class group name" className={input} />
