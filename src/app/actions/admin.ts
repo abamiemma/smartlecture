@@ -323,6 +323,17 @@ export async function resolveProposal(_: FormState, data: FormData): Promise<For
 /* ───────────────────────── People ───────────────────────── */
 
 export async function saveUser(_: FormState, data: FormData): Promise<FormState> {
+  // OWNER-GUARD: the main administrator's account can only be changed by the main administrator.
+  {
+    const targetId = id(data, "userId");
+    if (targetId) {
+      const [target] = await db.select({ isOwner: users.isOwner }).from(users).where(eq(users.id, targetId));
+      const me = await requireRole("admin");
+      if (target?.isOwner && targetId !== me.id) {
+        return { error: "Only the main administrator can change the main administrator's account." };
+      }
+    }
+  }
   const admin = await requireRole("admin");
   const userId = id(data, "userId");
   const name = str(data, "name");
@@ -372,6 +383,17 @@ export async function saveUser(_: FormState, data: FormData): Promise<FormState>
 }
 
 export async function setUserActive(_: FormState, data: FormData): Promise<FormState> {
+  // OWNER-GUARD: the main administrator can never be deactivated by another administrator.
+  {
+    const targetId = id(data, "userId");
+    if (targetId && String(data.get("active")) === "false") {
+      const [target] = await db.select({ isOwner: users.isOwner }).from(users).where(eq(users.id, targetId));
+      const me = await requireRole("admin");
+      if (target?.isOwner && targetId !== me.id) {
+        return { error: "The main administrator can't be deactivated by another administrator." };
+      }
+    }
+  }
   const admin = await requireRole("admin");
   const userId = id(data, "userId");
   const active = str(data, "active") === "true";

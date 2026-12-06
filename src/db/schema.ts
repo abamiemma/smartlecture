@@ -44,6 +44,7 @@ export const users = pgTable("users", {
   classGroupId: integer("class_group_id").references(() => classGroups.id),
   identifier: text("identifier"), // student or staff number
   active: boolean("active").notNull().default(true),
+  isOwner: boolean("is_owner").notNull().default(false),
   createdAt: ts("created_at").notNull().defaultNow(),
 });
 
